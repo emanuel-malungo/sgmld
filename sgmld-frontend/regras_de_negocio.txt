@@ -1,0 +1,271 @@
+📘 REGRA DE NEGÓCIO COMPLETA – SGMLD
+1. OBJECTIVO DO SISTEMA
+
+O SGMLD tem como objectivo garantir o controlo, rastreabilidade, transparência e equidade na distribuição de livros didáticos, desde o Ministério da Educação até às Escolas, assegurando que:
+
+Nenhum livro desapareça do sistema
+
+Toda movimentação seja auditável
+
+O stock reflita apenas a realidade física confirmada
+
+Todos os pedidos sejam registados e acompanhados até à sua resolução
+
+2. PRINCÍPIOS FUNDAMENTAIS
+
+Hierarquia institucional obrigatória
+
+Rastreabilidade total dos lotes
+
+Stock baseado apenas em confirmações
+
+Pedidos nunca são apagados
+
+Transparência e responsabilização
+
+Visibilidade limitada por nível hierárquico
+
+3. ESTRUTURA HIERÁRQUICA
+3.1 Tipos de Instituições
+Tipo	Descrição
+Ministério	Nível raiz, controlo total
+Delegação Provincial	Subordinada ao Ministério
+Delegação Municipal	Subordinada à Província
+Escola	Nível base
+3.2 Regras Hierárquicas
+
+Cada instituição tem apenas um superior directo
+
+Uma instituição só pode:
+
+Receber livros do nível acima
+
+Enviar livros para o nível abaixo
+
+Envio entre instituições do mesmo nível é proibido
+
+4. UTILIZADORES E ACESSO
+4.1 Associação
+
+Todo utilizador pertence obrigatoriamente a uma instituição
+
+Não existe utilizador independente
+
+4.2 Permissões
+Nível	Pode Ver
+Ministério	Toda a cadeia
+Província	Seus municípios e escolas
+Município	Suas escolas
+Escola	Apenas seus próprios dados
+
+⚠️ Utilizadores nunca visualizam dados de níveis superiores.
+
+5. DISCIPLINAS E CLASSES
+5.1 Cadastro
+
+Disciplinas e classes são:
+
+Pré-cadastradas
+
+Administradas apenas pelo Ministério
+
+5.2 Utilização
+
+Lotes, pedidos e stock só podem usar valores existentes
+
+Texto livre é proibido
+
+6. LOTES DE LIVROS
+6.1 Definição
+
+Um lote representa uma quantidade homogénea de livros, definidos por:
+
+Disciplina
+
+Classe
+
+Quantidade
+
+Origem
+
+Destino
+
+6.2 Regras
+
+Um lote:
+
+Tem apenas uma origem
+
+Tem apenas um destino
+
+Lotes não alteram stock automaticamente
+
+Um lote pode ter várias movimentações
+
+6.3 Estados do Lote
+Estado	Significado
+AVAILABLE	Existe e pode ser enviado
+PENDING	Em processo de envio
+DISTRIBUTED	Entregue e confirmado
+EXHAUSTED	Quantidade esgotada
+7. PEDIDOS (SOLICITAÇÕES)
+7.1 Criação
+
+Apenas Escolas podem criar pedidos
+
+Um pedido contém:
+
+Disciplina
+
+Classe
+
+Quantidade
+
+Data
+
+7.2 Fluxo Hierárquico
+
+Escola → Município
+
+Município → Província (se não tiver stock)
+
+Província → Ministério (se necessário)
+
+7.3 Estados do Pedido
+Estado	Regra
+PENDING	Aguarda stock
+ACCEPTED	Pedido aceite
+DENIED	Pedido recusado (com motivo)
+COMPLETED	Totalmente atendido
+7.4 Regras Importantes
+
+Pedidos nunca são apagados
+
+Se não houver stock:
+
+Pedido mantém-se pendente
+
+Sistema regista motivo
+
+Sistema envia feedback automático
+
+Um pedido pode ser atendido:
+
+Parcialmente
+
+Em múltiplos envios
+
+8. STOCK
+8.1 Definição
+
+Stock é a quantidade física confirmada de livros numa instituição.
+
+8.2 Regra Essencial (Crítica)
+
+⚠️ O STOCK SÓ MUDA APÓS CONFIRMAÇÃO DE RECEBIMENTO
+
+8.3 Regras de Actualização
+
+Ao enviar:
+
+❌ Stock do destino não muda
+
+Ao confirmar recebimento:
+
+➖ Stock da origem diminui
+
+➕ Stock do destino aumenta
+
+8.4 Proibições
+
+Stock negativo é impossível
+
+Stock estimado ou previsto não existe
+
+9. MOVIMENTAÇÃO E RASTREAMENTO (CORE)
+9.1 Criação de Movimentação
+
+Toda transferência gera uma movimentação com:
+
+Origem
+
+Destino
+
+Data de saída
+
+Data prevista
+
+Estado inicial: IN_TRANSIT
+
+9.2 Confirmação
+
+Apenas o destino pode confirmar
+
+Confirmação é irreversível
+
+Sem confirmação:
+
+Stock não existe
+
+Pedido não é concluído
+
+10. ALERTAS E EVENTUALIDADES
+10.1 Gatilhos Automáticos
+
+Alertas são criados quando:
+
+Data prevista é ultrapassada
+
+Estado muda para DELAYED
+
+Existe justificação crítica
+
+10.2 Justificativas
+
+Texto livre
+
+Obrigatório em atrasos ou problemas
+
+Auditável
+
+11. AUDITORIA E TRANSPARÊNCIA
+
+Todas as acções são registadas:
+
+Quem fez
+
+Quando fez
+
+O que foi feito
+
+Histórico é imutável
+
+12. REGRAS DE SEGURANÇA
+
+Um utilizador:
+
+Não pode criar, alterar ou confirmar fora da sua instituição
+
+Tentativas inválidas:
+
+São bloqueadas
+
+São registadas
+
+13. CENÁRIOS PROIBIDOS
+
+🚫 Enviar livros sem stock confirmado
+🚫 Alterar stock manualmente
+🚫 Apagar pedidos
+🚫 Confirmar recebimento por quem não é o destino
+🚫 Quebrar a hierarquia
+
+14. RESULTADO FINAL DO SISTEMA
+
+Com estas regras, o SGMLD garante:
+
+✅ Controlo total do fluxo
+✅ Rastreabilidade ponta-a-ponta
+✅ Transparência institucional
+✅ Eliminação de desvios
+✅ Base sólida para auditorias e políticas públicas

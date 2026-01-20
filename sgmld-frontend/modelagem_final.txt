@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/* =========================
+   ENUMS
+========================= */
+
+enum InstitutionType {
+  MINISTRY
+  PROVINCIAL
+  MUNICIPAL
+  SCHOOL
+}
+
+enum LotStatus {
+  AVAILABLE
+  PENDING
+  DISTRIBUTED
+  EXHAUSTED
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DENIED
+  COMPLETED
+}
+
+enum MovementStatus {
+  IN_TRANSIT
+  DELIVERED
+  DELAYED
+  CANCELLED
+}
+
+/* =========================
+   CORE ENTITIES
+========================= */
+
+model Institution {
+  id          String           @id @default(uuid())
+  name        String
+  type        InstitutionType
+  parentId    String?
+  parent      Institution?     @relation("InstitutionHierarchy", fields: [parentId], references: [id])
+  children    Institution[]    @relation("InstitutionHierarchy")
+
+  users       User[]
+  stocks      Stock[]
+  sentLots    Lot[]            @relation("LotOrigin")
+  receivedLots Lot[]           @relation("LotDestination")
+  requests    Request[]
+
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id             String        @id @default(uuid())
+  name           String
+  email          String        @unique
+  password       String
+  institutionId  String
+  institution    Institution  @relation(fields: [institutionId], references: [id])
+
+  createdAt      DateTime @default(now())
+}
+
+/* =========================
+   CATALOGS
+========================= */
+
+model Discipline {
+  id     String  @id @default(uuid())
+  name   String  @unique
+}
+
+model SchoolClass {
+  id     String  @id @default(uuid())
+  name   String  @unique
+}
+
+/* =========================
+   LOTES
+========================= */
+
+model Lot {
+  id             String        @id @default(uuid())
+  disciplineId   String
+  classId        String
+  quantity       Int
+
+  originId       String
+  destinationId  String
+
+  status         LotStatus
+
+  discipline     Discipline   @relation(fields: [disciplineId], references: [id])
+  schoolClass    SchoolClass  @relation(fields: [classId], references: [id])
+
+  origin          Institution @relation("LotOrigin", fields: [originId], references: [id])
+  destination     Institution @relation("LotDestination", fields: [destinationId], references: [id])
+
+  movements       Movement[]
+
+  createdAt       DateTime @default(now())
+}
+
+/* =========================
+   STOCK
+========================= */
+
+model Stock {
+  id             String        @id @default(uuid())
+  institutionId  String
+  disciplineId   String
+  classId        String
+  quantity       Int           @default(0)
+
+  institution    Institution  @relation(fields: [institutionId], references: [id])
+  discipline     Discipline   @relation(fields: [disciplineId], references: [id])
+  schoolClass    SchoolClass  @relation(fields: [classId], references: [id])
+
+  @@unique([institutionId, disciplineId, classId])
+}
+
+/* =========================
+   REQUESTS (PEDIDOS)
+========================= */
+
+model Request {
+  id               String         @id @default(uuid())
+  requesterId      String
+  disciplineId     String
+  classId          String
+  quantity         Int
+
+  status           RequestStatus
+  denialReason     String?
+
+  requester        Institution   @relation(fields: [requesterId], references: [id])
+  discipline       Discipline    @relation(fields: [disciplineId], references: [id])
+  schoolClass      SchoolClass   @relation(fields: [classId], references: [id])
+
+  createdAt        DateTime @default(now())
+}
+
+/* =========================
+   MOVEMENT & TRACKING
+========================= */
+
+model Movement {
+  id                String          @id @default(uuid())
+  lotId             String
+
+  originId          String
+  destinationId     String
+
+  departureDate     DateTime
+  expectedArrival   DateTime
+  arrivalDate       DateTime?
+
+  status            MovementStatus
+  confirmed         Boolean         @default(false)
+
+  justification     String?
+
+  lot               Lot             @relation(fields: [lotId], references: [id])
+  origin            Institution     @relation("MovementOrigin", fields: [originId], references: [id])
+  destination       Institution     @relation("MovementDestination", fields: [destinationId], references: [id])
+
+  alerts            Alert[]
+
+  createdAt         DateTime @default(now())
+}
+
+model Alert {
+  id           String     @id @default(uuid())
+  movementId   String
+  message      String
+  createdAt    DateTime   @default(now())
+
+  movement     Movement   @relation(fields: [movementId], references: [id])
+}

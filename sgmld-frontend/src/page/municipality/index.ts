@@ -1,0 +1,11 @@
+export { default as DashboardMunicipality } from './Dashboard';
+export { default as SchoolsMunicipality } from './Schools';
+export { default as StockMunicipality } from './Stock';
+export { default as LotsMunicipality } from './Lots';
+export { default as RequestsMunicipality } from './Requests';
+export { default as TrackingMunicipality } from './Tracking';
+export { default as TrackingDetailMunicipality } from './TrackingDetail';
+export { default as AlertsMunicipality } from './Alerts';
+export { default as ReportsMunicipality } from './Reports';
+export { default as ProfileMunicipality } from './Profile';
+export { default as DeliveriesMunicipality } from './Deliveries';
