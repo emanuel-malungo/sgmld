@@ -1,105 +1,95 @@
-# SGMLD Platform Monorepo
+# 📚 SGMLD — Sistema de Gestão de Material de Leitura e Didático
 
-Enterprise monorepo structure built with **pnpm Workspaces** and **Turborepo**.
+> **Plataforma Enterprise Monorepo** para gestão, rastreamento e distribuição de materiais didáticos e de leitura entre Ministério, Províncias, Municípios e Escolas.
 
 ---
 
-## 📁 Monorepo Architecture
+## 📖 Documentação Adicional Obrigatoria
+
+Para guias completos organizados por perfil de acesso, consulte as nossas documentações dedicadas:
+
+- 👤 **[USER_DOC.md](file:///home/emalungo/Videos/sgmld/USER_DOC.md)** — **Manual do Utilizador e Administrador**: Explica a arquitetura de serviços, como iniciar/parar a plataforma, aceder aos painéis administrativos, gerir credenciais e verificar a integridade da aplicação.
+- 💻 **[DEV_DOC.md](file:///home/emalungo/Videos/sgmld/DEV_DOC.md)** — **Manual do Desenvolvedor**: Instalação do zero, orquestração com Docker Compose & Makefile, comandos pnpm, esquema Prisma e arquitetura de persistência de dados.
+
+---
+
+## 🏛️ Arquitetura do Monorepo (pnpm Workspaces + Turborepo)
 
 ```
 sgmld/
-├── apps/
-│   ├── api/                 # Backend Node.js / Express / Prisma (@sgmld/api)
-│   └── web/                 # Frontend React / Vite / Tailwind (@sgmld/web)
+├── 📄 USER_DOC.md            # Manual do Utilizador & Administrador
+├── 📄 DEV_DOC.md             # Manual do Desenvolvedor
+├── 📄 Makefile               # Comandos de automação (make dev, make up, etc.)
+├── 📄 docker-compose.yml     # Orquestração de contentores Docker
+├── 📄 package.json           # Configuração raiz do monorepo (private: true)
+├── 📄 pnpm-workspace.yaml    # Definição dos pacotes workspace pnpm
+├── 📄 turbo.json             # Pipeline de tarefas paralelas do Turborepo
 │
-├── packages/
-│   ├── types/               # Shared TypeScript types (@sgmld/types)
-│   ├── utils/               # Shared utility helpers (@sgmld/utils)
-│   └── eslint-config/       # Shared ESLint configuration (@sgmld/eslint-config)
+├── 📂 apps/
+│   ├── 🌐 web/               # Frontend React 19 + Vite + TailwindCSS (@sgmld/web)
+│   └── ⚙️ api/               # Backend Node.js + Express + Prisma ORM (@sgmld/api)
 │
-├── package.json             # Monorepo root package configuration
-├── pnpm-workspace.yaml      # pnpm workspace definition
-├── turbo.json               # Turborepo task pipeline
-├── .gitignore               # Root gitignore rules
-└── README.md                # Project documentation
+└── 📂 packages/
+    ├── 📦 types/             # Tipos TypeScript compartilhados (@sgmld/types)
+    ├── 📦 utils/             # Funções utilitárias compartilhadas (@sgmld/utils)
+    └── 📦 eslint-config/     # Configurações de Linting compartilhadas (@sgmld/eslint-config)
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🛠️ Tecnologias Utilizadas
 
-### 1. Prerequisites
-- **Node.js**: `>= 18.0.0`
-- **pnpm**: `>= 9.0.0` (Install via `npm i -g pnpm`)
+### Core & Monorepo
+- **Gerenciador de Pacotes**: [pnpm](https://pnpm.io/) (`>= 10.0.0`)
+- **Build System**: [Turborepo](https://turbo.build/)
+- **Linguagem**: [TypeScript](https://www.typescriptlang.org/)
 
-### 2. Install Dependencies
-Run from the root directory:
+### Frontend (`apps/web`)
+- **Framework**: React 19 + Vite 7
+- **Estilização**: TailwindCSS
+- **Estado & Data Fetching**: React Query, Zustand, React Hook Form, Zod
+
+### Backend (`apps/api`)
+- **Runtime**: Node.js + Express 5
+- **ORM & DB**: Prisma ORM 7 (SQLite / MariaDB / PostgreSQL)
+- **Segurança**: JWT Auth, Bcrypt, Helmet, Express Rate Limit
+- **Serviços Externos**: Google Gemini AI, Nodemailer (SMTP)
+
+---
+
+## 🚀 Inicio Rápido
+
+### 1. Clonar e Instalar Dependências
 ```bash
+git clone <repository-url>
+cd sgmld
 pnpm install
 ```
 
-### 3. Environment Setup
-Copy the `.env.example` templates to `.env` in the required services:
-
+### 2. Configurar Variáveis de Ambiente
 ```bash
-# Backend (API)
 cp apps/api/.env.example apps/api/.env
-
-# Frontend (Web)
 cp apps/web/.env.example apps/web/.env
 ```
 
-> **IMPORTANT SECURITY NOTE**: Never commit `.env` files to git. `.env` files are ignored by git. Always populate secret values via environment variables in production (Vercel, Railway, Render, Docker, GitHub Secrets).
-
----
-
-## 📜 Commands & Scripts
-
-### Run all applications in development mode:
+### 3. Iniciar o Ambiente de Desenvolvimento
 ```bash
 pnpm dev
+# ou usando Make:
+make dev
 ```
 
-### Run individual applications:
-```bash
-# Run only Backend (API)
-pnpm --filter @sgmld/api dev
-
-# Run only Frontend (Web)
-pnpm --filter @sgmld/web dev
-```
-
-### Build all packages and applications:
-```bash
-pnpm build
-```
-
-### Lint across the workspace:
-```bash
-pnpm lint
-```
+Aceda à interface web em [http://localhost:5173](http://localhost:5173) e ao backend em [http://localhost:4000](http://localhost:4000).
 
 ---
 
-## 🔒 Security Best Practices & Credential Rotation
+## 🔒 Segurança e Gestão de Segredos
 
-If any secret (e.g., `GEMINI_API_KEY`, `EMAIL_PASS`, `JWT_SECRET`) was previously exposed in git history:
+- **Ficheiros `.env`**: Nunca comite ficheiros `.env` com segredos reais no repositório. Ficheiros `.env` estão incluídos no `.gitignore`.
+- **Rotação de Chaves**: Em caso de exposição acidental de credenciais no Git, consulte o procedimento de rotação e limpeza com `git-filter-repo` detalhado no [USER_DOC.md](file:///home/emalungo/Videos/sgmld/USER_DOC.md) e [DEV_DOC.md](file:///home/emalungo/Videos/sgmld/DEV_DOC.md).
 
-### 1. Revoke and Rotate Exposed Credentials Immediately
-- **Gemini API Key**: Revoke the old key in Google AI Studio and generate a new key.
-- **Email / SMTP App Password**: Revoke the app password in Google Account Security and generate a new key.
-- **JWT Secret**: Generate a new strong secret (`openssl rand -base64 32`).
+---
 
-### 2. Remove `.env` from Git Tracking
-```bash
-git rm --cached apps/api/.env
-git commit -m "security: remove exposed .env file from git index"
-```
+## 📄 Licença
 
-### 3. Clean Git History (Recommended)
-Use `git-filter-repo` to strip `.env` from past commits:
-```bash
-pip install git-filter-repo
-git filter-repo --path apps/api/.env --invert-paths
-git push origin --force --all
-```
+Este projeto está licenciado sob a licença ISC.
